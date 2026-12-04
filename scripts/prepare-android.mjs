@@ -120,11 +120,11 @@ fs.writeFileSync(path.join(adaptive, "ic_launcher_round.xml"), adaptiveXml);
 const stringsFile = path.join(values, "strings.xml");
 let strings = fs.existsSync(stringsFile)
   ? fs.readFileSync(stringsFile, "utf8")
-  : '<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n</resources>\\n';
+  : `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n`;
 if (/<string\\s+name="app_name">[\\s\\S]*?<\\/string>/.test(strings)) {
   strings = strings.replace(/<string\\s+name="app_name">[\\s\\S]*?<\\/string>/, '<string name="app_name">Mariomty</string>');
 } else {
-  strings = strings.replace("</resources>", '    <string name="app_name">Mariomty</string>\\n</resources>');
+  strings = strings.replace("</resources>", '    <string name="app_name">Mariomty</string>\n</resources>');
 }
 fs.writeFileSync(stringsFile, strings);
 
