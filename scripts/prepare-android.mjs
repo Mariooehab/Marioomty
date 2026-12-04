@@ -86,32 +86,8 @@ for (const [density, size] of Object.entries(sizes)) {
   await baseIcon.clone().png().toFile(path.join(folder, "ic_launcher_round.png"));
 }
 
-const drawable = path.join(res, "drawable");
-const adaptive = path.join(res, "mipmap-anydpi-v26");
-const values = path.join(res, "values");
-fs.mkdirSync(drawable, { recursive: true });
-fs.mkdirSync(adaptive, { recursive: true });
-fs.mkdirSync(values, { recursive: true });
-
-// Android adaptive icons use a 108dp canvas; keep artwork inside the central safe area.
-await sharp(iconSource).rotate().resize(288, 288, {
-  fit: "contain",
-  background: { r: 255, g: 255, b: 255, alpha: 0 }
-}).extend({
-  top: 72, bottom: 72, left: 72, right: 72,
-  background: { r: 255, g: 255, b: 255, alpha: 0 }
-}).png().toFile(path.join(drawable, "ic_launcher_foreground.png"));
-
-// Capacitor already generates ic_launcher_background.xml; reuse it to avoid duplicate resources.
-const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/white" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-</adaptive-icon>
-`;
-fs.writeFileSync(path.join(adaptive, "ic_launcher.xml"), adaptiveXml);
-fs.writeFileSync(path.join(adaptive, "ic_launcher_round.xml"), adaptiveXml);
-
+// Use classic density-specific PNG launcher icons on all Android versions.
+ // Avoid adaptive-icon XML resources because some launchers may render them as a blank white icon.
 const stringsFile = path.join(values, "strings.xml");
 let strings = fs.existsSync(stringsFile)
   ? fs.readFileSync(stringsFile, "utf8")
