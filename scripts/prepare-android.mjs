@@ -121,8 +121,10 @@ const stringsFile = path.join(values, "strings.xml");
 let strings = fs.existsSync(stringsFile)
   ? fs.readFileSync(stringsFile, "utf8")
   : `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n`;
-if (/<string\s+name="app_name">[\s\S]*?<\/string>/.test(strings)) {
-  strings = strings.replace(/<string\s+name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">Mariomty</string>');
+const appNameStart = strings.indexOf('<string name="app_name">');
+if (appNameStart >= 0) {
+  const appNameEnd = strings.indexOf("</string>", appNameStart) + "</string>".length;
+  strings = strings.slice(0, appNameStart) + '<string name="app_name">Mariomty</string>' + strings.slice(appNameEnd);
 } else {
   strings = strings.replace("</resources>", '    <string name="app_name">Mariomty</string>\n</resources>');
 }
