@@ -42,13 +42,13 @@ async function optimizeImages(folder) {
     const ext = path.extname(file).toLowerCase();
     const temp = file + ".optimized";
     try {
-      const image = sharp(file, { animated: false }).rotate();
+      const image = sharp(file, { animated: false }).rotate().resize({ width: 1440, height: 1440, fit: "inside", withoutEnlargement: true });
       if ([".jpg", ".jpeg"].includes(ext)) {
-        await image.jpeg({ quality: 78, mozjpeg: true, progressive: true }).toFile(temp);
+        await image.jpeg({ quality: 72, mozjpeg: true, progressive: true, chromaSubsampling: "4:2:0" }).toFile(temp);
       } else if (ext === ".png") {
         await image.png({ compressionLevel: 9, adaptiveFiltering: true, palette: true }).toFile(temp);
       } else if (ext === ".webp") {
-        await image.webp({ quality: 78, effort: 4 }).toFile(temp);
+        await image.webp({ quality: 72, effort: 4 }).toFile(temp);
       } else {
         continue;
       }
