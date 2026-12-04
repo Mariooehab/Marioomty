@@ -102,12 +102,7 @@ await sharp(iconSource).rotate().resize(288, 288, {
   background: { r: 255, g: 255, b: 255, alpha: 0 }
 }).png().toFile(path.join(drawable, "ic_launcher_foreground.png"));
 
-fs.writeFileSync(path.join(values, "colors.xml"), `<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
-</resources>
-`);
-
+// Capacitor already generates ic_launcher_background.xml; reuse it to avoid duplicate resources.
 const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
