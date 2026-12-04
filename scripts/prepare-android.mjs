@@ -26,8 +26,8 @@ function copyWebFiles(source, destination, relative = "") {
 
 copyWebFiles(root, webDir);
 
-const iconSource = path.join(root, "images", "eyes.png");
-if (!fs.existsSync(iconSource)) throw new Error("Missing images/eyes.png");
+const iconSource = path.join(root, "images", "bb5.jpeg");
+if (!fs.existsSync(iconSource)) throw new Error("Missing images/bb5.jpeg");
 
 // Optimize copied web images without changing their filenames or breaking HTML/CSS references.
 async function optimizeImages(folder) {
@@ -141,4 +141,4 @@ if (!xml.includes('android:roundIcon="@mipmap/ic_launcher_round"')) {
 }
 fs.writeFileSync(manifest, xml);
 
-console.log("Mariomty: app name and launcher icons are configured from images/eyes.png.");
+console.log("Mariomty: app name and launcher icons are configured from images/bb5.jpeg.");
