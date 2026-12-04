@@ -1,0 +1,11 @@
+{
+  "appId": "com.mariooehab.mariomty",
+  "appName": "Mariomty",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
