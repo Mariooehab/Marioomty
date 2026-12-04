@@ -12,85 +12,91 @@ fs.mkdirSync(webDir, { recursive: true });
 
 function copyWebFiles(source, destination, relative = "") {
   for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
-    const rel = relative ? path.posix.join(relative, entry.name) : entry.name;
     if (!relative && (excluded.has(entry.name) || excludedFiles.has(entry.name))) continue;
+    const src = path.join(source, entry.name);
+    const dest = path.join(destination, entry.name);
     if (entry.isDirectory()) {
-      fs.mkdirSync(path.join(destination, entry.name), { recursive: true });
-      copyWebFiles(path.join(source, entry.name), path.join(destination, entry.name), rel);
+      fs.mkdirSync(dest, { recursive: true });
+      copyWebFiles(src, dest, entry.name);
     } else if (entry.isFile()) {
-      fs.copyFileSync(path.join(source, entry.name), path.join(destination, entry.name));
+      fs.copyFileSync(src, dest);
     }
   }
 }
 copyWebFiles(root, webDir);
 
 const iconSource = path.join(root, "images", "eyes.png");
-if (!fs.existsSync(iconSource)) {
-  throw new Error("App icon source not found: images/eyes.png");
+if (!fs.existsSync(iconSource)) throw new Error("Missing images/eyes.png");
+
+const androidDir = path.join(root, "android");
+if (!fs.existsSync(androidDir)) {
+  console.log("Web assets copied. Android project will be created by Capacitor.");
+  process.exit(0);
 }
 
-const res = path.join(root, "android", "app", "src", "main", "res");
-if (!fs.existsSync(path.join(root, "android"))) {
-  console.log("Web assets staged in www. Android project will be created by Capacitor.");
-} else {
-  const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
-  for (const [density, size] of Object.entries(sizes)) {
-    const folder = path.join(res, `mipmap-${density}`);
-    fs.mkdirSync(folder, { recursive: true });
-    await sharp(iconSource).rotate().resize(size, size, {
-      fit: "contain",
-      background: { r: 255, g: 255, b: 255, alpha: 1 }
-    }).png().toFile(path.join(folder, "ic_launcher.png"));
-  }
+const res = path.join(androidDir, "app", "src", "main", "res");
+const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 
-  const drawable = path.join(res, "drawable");
-  const adaptive = path.join(res, "mipmap-anydpi-v26");
-  fs.mkdirSync(drawable, { recursive: true });
-  fs.mkdirSync(adaptive, { recursive: true });
-
-  await sharp(iconSource).rotate().resize(288, 288, {
+for (const [density, size] of Object.entries(sizes)) {
+  const folder = path.join(res, `mipmap-${density}`);
+  fs.mkdirSync(folder, { recursive: true });
+  await sharp(iconSource).rotate().resize(size, size, {
     fit: "contain",
-    background: { r: 255, g: 255, b: 255, alpha: 0 }
-  }).extend({
-    top: 72, bottom: 72, left: 72, right: 72,
-    background: { r: 255, g: 255, b: 255, alpha: 0 }
-  }).png().toFile(path.join(drawable, "ic_launcher_foreground.png"));
+    background: { r: 255, g: 255, b: 255, alpha: 1 }
+  }).png().toFile(path.join(folder, "ic_launcher.png"));
+  await sharp(iconSource).rotate().resize(size, size, {
+    fit: "contain",
+    background: { r: 255, g: 255, b: 255, alpha: 1 }
+  }).png().toFile(path.join(folder, "ic_launcher_round.png"));
+}
 
-  fs.writeFileSync(path.join(drawable, "ic_launcher_background.xml"),
-    `<?xml version="1.0" encoding="utf-8"?>
+const drawable = path.join(res, "drawable");
+const adaptive = path.join(res, "mipmap-anydpi-v26");
+fs.mkdirSync(drawable, { recursive: true });
+fs.mkdirSync(adaptive, { recursive: true });
+
+await sharp(iconSource).rotate().resize(288, 288, {
+  fit: "contain",
+  background: { r: 255, g: 255, b: 255, alpha: 0 }
+}).extend({
+  top: 72, bottom: 72, left: 72, right: 72,
+  background: { r: 255, g: 255, b: 255, alpha: 0 }
+}).png().toFile(path.join(drawable, "ic_launcher_foreground.png"));
+
+fs.writeFileSync(path.join(drawable, "ic_launcher_background.xml"),
+`<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
 `);
 
-  fs.writeFileSync(path.join(adaptive, "ic_launcher.xml"),
-    `<?xml version="1.0" encoding="utf-8"?>
+const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>
-`);
+`;
+fs.writeFileSync(path.join(adaptive, "ic_launcher.xml"), adaptiveXml);
+fs.writeFileSync(path.join(adaptive, "ic_launcher_round.xml"), adaptiveXml);
 
-  const stringsFile = path.join(res, "values", "strings.xml");
-  if (fs.existsSync(stringsFile)) {
-    let xml = fs.readFileSync(stringsFile, "utf8");
-    if (/<string name="app_name">[\s\S]*?<\/string>/.test(xml)) {
-      xml = xml.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">Mariomty</string>');
-    } else {
-      xml = xml.replace("</resources>", '    <string name="app_name">Mariomty</string>\n</resources>');
-    }
-    fs.writeFileSync(stringsFile, xml);
-  }
-
-  const manifest = path.join(root, "android", "app", "src", "main", "AndroidManifest.xml");
-  if (fs.existsSync(manifest)) {
-    let xml = fs.readFileSync(manifest, "utf8");
-    if (/android:icon="[^"]*"/.test(xml)) {
-      xml = xml.replace(/android:icon="[^"]*"/, 'android:icon="@mipmap/ic_launcher"');
-    } else {
-      xml = xml.replace("<application", '<application android:icon="@mipmap/ic_launcher"');
-    }
-    fs.writeFileSync(manifest, xml);
-  }
-  console.log("Mariomty app name and launcher icons generated from images/eyes.png");
+const stringsFile = path.join(res, "values", "strings.xml");
+fs.mkdirSync(path.dirname(stringsFile), { recursive: true });
+let strings = fs.existsSync(stringsFile) ? fs.readFileSync(stringsFile, "utf8") : '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
+if (/<string name="app_name">[\\s\\S]*?<\\/string>/.test(strings)) {
+  strings = strings.replace(/<string name="app_name">[\\s\\S]*?<\\/string>/, '<string name="app_name">Mariomty</string>');
+} else {
+  strings = strings.replace("</resources>", "    <string name=\"app_name\">Mariomty</string>\n</resources>");
 }
+fs.writeFileSync(stringsFile, strings);
+
+const manifest = path.join(androidDir, "app", "src", "main", "AndroidManifest.xml");
+let xml = fs.readFileSync(manifest, "utf8");
+xml = xml.replace(/android:icon="[^"]*"/, 'android:icon="@mipmap/ic_launcher"');
+if (/android:roundIcon="[^"]*"/.test(xml)) {
+  xml = xml.replace(/android:roundIcon="[^"]*"/, 'android:roundIcon="@mipmap/ic_launcher_round"');
+} else {
+  xml = xml.replace(/<application\\b/, '<application android:roundIcon="@mipmap/ic_launcher_round"');
+}
+fs.writeFileSync(manifest, xml);
+
+console.log("Mariomty: launcher icon and round icon generated from images/eyes.png");
