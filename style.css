@@ -2376,3 +2376,29 @@ option {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* Extra low-cost rendering for Android WebView */
+@media (hover: none) and (pointer: coarse) {
+    .music-widget.playing .music-bubble {
+        animation: none !important;
+    }
+
+    .music-wave span {
+        will-change: transform;
+    }
+
+    .music-widget.playing .music-wave span {
+        animation-name: waveScale;
+    }
+
+    @keyframes waveScale {
+        from { transform: scaleY(1); }
+        to { transform: scaleY(4); }
+    }
+}
+
+/* Keep off-screen photos from decoding until needed */
+img[loading="lazy"] {
+    content-visibility: auto;
+}
