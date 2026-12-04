@@ -1,7 +1,7 @@
 {
   "appId": "com.mariooehab.mariomty",
   "appName": "Mariomty",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
