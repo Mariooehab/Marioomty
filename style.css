@@ -2335,3 +2335,44 @@ option {
 }
 
 /* KEEP IOS FONT FOR NORMAL TEXT */
+
+/* Lightweight rendering on phones and Android WebView */
+@media (hover: none) and (pointer: coarse) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .login-card,
+    .love-message-lock {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        background: rgba(30, 18, 42, 0.96) !important;
+    }
+
+    .profile-glow {
+        filter: none !important;
+        opacity: 0.2 !important;
+    }
+
+    .login-exit,
+    .page-enter {
+        filter: none !important;
+        animation-duration: 0.25s !important;
+    }
+
+    .keypad button,
+    .dot {
+        transition-duration: 0.1s !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
