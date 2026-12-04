@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -30,6 +29,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Prepare web assets
+        run: npm run android:prepare
 
       - name: Create Android project
         run: npx cap add android
