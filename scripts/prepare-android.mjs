@@ -72,6 +72,8 @@ if (!fs.existsSync(androidDir)) {
 }
 
 const res = path.join(androidDir, "app", "src", "main", "res");
+const values = path.join(res, "values");
+fs.mkdirSync(values, { recursive: true });
 const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 
 for (const [density, size] of Object.entries(sizes)) {
@@ -87,7 +89,7 @@ for (const [density, size] of Object.entries(sizes)) {
 }
 
 // Use classic density-specific PNG launcher icons on all Android versions.
- // Avoid adaptive-icon XML resources because some launchers may render them as a blank white icon.
+// Avoid adaptive-icon XML resources because some launchers may render them as a blank white icon.
 const stringsFile = path.join(values, "strings.xml");
 let strings = fs.existsSync(stringsFile)
   ? fs.readFileSync(stringsFile, "utf8")
