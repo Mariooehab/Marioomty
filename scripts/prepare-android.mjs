@@ -29,7 +29,6 @@ copyWebFiles(root, webDir);
 const iconSource = path.join(root, "images", "bb5.jpeg");
 if (!fs.existsSync(iconSource)) throw new Error("Missing images/bb5.jpeg");
 
-// Optimize copied web images without changing their filenames or breaking HTML/CSS references.
 async function optimizeImages(folder) {
   for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
     const file = path.join(folder, entry.name);
@@ -74,8 +73,13 @@ if (!fs.existsSync(androidDir)) {
 const res = path.join(androidDir, "app", "src", "main", "res");
 const values = path.join(res, "values");
 fs.mkdirSync(values, { recursive: true });
-const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 
+// Capacitor's default API 26+ adaptive icon XML takes precedence over PNG mipmaps.
+// Remove it so Android uses the custom PNGs generated below.
+const adaptiveIconsDir = path.join(res, "mipmap-anydpi-v26");
+fs.rmSync(adaptiveIconsDir, { recursive: true, force: true });
+
+const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 for (const [density, size] of Object.entries(sizes)) {
   const folder = path.join(res, `mipmap-${density}`);
   fs.mkdirSync(folder, { recursive: true });
@@ -88,8 +92,6 @@ for (const [density, size] of Object.entries(sizes)) {
   await baseIcon.clone().png().toFile(path.join(folder, "ic_launcher_round.png"));
 }
 
-// Use classic density-specific PNG launcher icons on all Android versions.
-// Avoid adaptive-icon XML resources because some launchers may render them as a blank white icon.
 const stringsFile = path.join(values, "strings.xml");
 let strings = fs.existsSync(stringsFile)
   ? fs.readFileSync(stringsFile, "utf8")
@@ -117,6 +119,9 @@ if (!xml.includes('android:icon="@mipmap/ic_launcher"')) {
 if (!xml.includes('android:roundIcon="@mipmap/ic_launcher_round"')) {
   throw new Error("Failed to set Android round icon in AndroidManifest.xml");
 }
+if (fs.existsSync(adaptiveIconsDir)) {
+  throw new Error("Adaptive launcher icons were not removed.");
+}
 fs.writeFileSync(manifest, xml);
 
-console.log("Mariomty: app name and launcher icons are configured from images/bb5.jpeg.");
+console.log("Mariomty: PNG launcher icons are configured from images/bb5.jpeg; adaptive icon XML removed.");
