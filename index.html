@@ -6,8 +6,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>To My Little Girl ❤</title>
-    <link rel="stylesheet"
- href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="style.css" as="style">
+    <link rel="preload" href="Fonts/ios15.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
     <link rel="stylesheet" href="style.css">
 
     <style>
@@ -228,7 +231,7 @@
 
     <!-- ROMANTIC MUSIC PLAYER -->
 
-<audio id="backgroundMusic" loop preload="auto">
+<audio id="backgroundMusic" loop preload="none">
     
     <source src="music/Song.mp3" type="audio/mpeg">
 </audio>
@@ -350,7 +353,7 @@
 
                 <div class="profile-image-container">
                     <div class="profile-glow"></div>
-                    <img src="images/we.jpeg" alt="Her Photo">
+                    <img src="images/we.jpeg" alt="Her Photo" fetchpriority="high" decoding="async">
                 </div>
 
                 <h1>
@@ -366,7 +369,7 @@
 
             <div class="login-card">
 
-                <img src="images/eyes.png" alt="Our Photo">
+                <img src="images/eyes.png" alt="Our Photo" fetchpriority="high" decoding="async">
 
                 <h2>Enter Our Secret Code</h2>
                 <p>Only you know this number ❤️</p>
@@ -438,7 +441,7 @@
 
                 <div class="card-image">
 
-                    <img src="images/us.jpeg" alt="My Favorite Person">
+                    <img src="images/us.jpeg" alt="My Favorite Person" loading="lazy" decoding="async">
 
                     <div class="image-overlay">♡</div>
 
@@ -469,7 +472,7 @@
 
                     <div class="cover-decoration">
                         <span>♡</span>
-                        <img src="images/baby.png" alt="Our Memory">
+                        <img src="images/baby.png" alt="Our Memory" loading="lazy" decoding="async">
                         <span>♡</span>
                     </div>
 
